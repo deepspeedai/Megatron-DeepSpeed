@@ -1659,10 +1659,13 @@ def _get_layer_type(model_type, default_layer_type, retro_layer_numbers,
 
 
 def get_num_experts_per_layer(num_experts: list, num_layers: int, expert_interval: int, offset: int = 0) -> list:
-    assert len(num_experts) == 1 or len(num_experts) == num_layers // expert_interval, \
-        'num_experts must be either a single value or a list of the same length as the number of MoE layers'
     if len(num_experts) == 1:
-        num_experts = num_experts * (num_layers // expert_interval)
+        return [
+            num_experts[0] if layer_num % expert_interval == 0 else 1
+            for layer_num in range(offset + 1, offset + num_layers + 1)
+        ]
+    assert len(num_experts) == num_layers // expert_interval, \
+        'num_experts must be either a single value or a list of the same length as the number of MoE layers'
     experts_per_layer = []
     for i in range(num_layers):
         layer_num = i + 1 + offset
